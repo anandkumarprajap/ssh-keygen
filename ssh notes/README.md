@@ -9,7 +9,9 @@ Server-A ───────────────► Server-B
    └─────────────────────────┘
               SSH
 ```
-#🏗️ Architecture
+# 🏗️ Architecture
+
+```text
                          AWS VPC
                             │
              ┌──────────────┴──────────────┐
@@ -27,12 +29,15 @@ Server-A ───────────────► Server-B
              │                              │
              │          SSH Port 22         │
              └──────────────────────────────┘
+```
 
 ---
-#🔄 How SSH Authentication Works
 
-**For Server-A → Server-B:**
+# 🔄 How SSH Authentication Works
 
+## Server-A → Server-B
+
+```text
 Server-A
    │
    │ Private Key
@@ -40,13 +45,39 @@ Server-A
    ▼
 Server-B
    │
-   │ authorized_keys
+   │ ~/.ssh/authorized_keys
    │
-   │ Server-A public key
+   │ Server-A Public Key
    ▼
 Authentication
+```
 
-**For Server-B → Server-A:**
+### Flow
+
+```text
+Server-A Private Key
+        │
+        ▼
+   SSH Request
+        │
+        ▼
+     Server-B
+        │
+        ▼
+authorized_keys
+        │
+        ▼
+Server-A Public Key
+        │
+        ▼
+  Authentication ✅
+```
+
+---
+
+## Server-B → Server-A
+
+```text
 Server-B
    │
    │ Private Key
@@ -54,11 +85,91 @@ Server-B
    ▼
 Server-A
    │
-   │ authorized_keys
+   │ ~/.ssh/authorized_keys
    │
-   │ Server-B public key
+   │ Server-B Public Key
    ▼
 Authentication
+```
+
+### Flow
+
+```text
+Server-B Private Key
+        │
+        ▼
+   SSH Request
+        │
+        ▼
+     Server-A
+        │
+        ▼
+authorized_keys
+        │
+        ▼
+Server-B Public Key
+        │
+        ▼
+  Authentication ✅
+```
+
+---
+
+# 🔐 Two-Way SSH Architecture
+
+```text
+                     AWS VPC
+                        │
+        ┌───────────────┴───────────────┐
+        │                               │
+        ▼                               ▼
+ ┌──────────────┐                 ┌──────────────┐
+ │   Server-A   │                 │   Server-B   │
+ │ Ubuntu Linux │                 │ Ubuntu Linux │
+ │              │                 │              │
+ │ 172.31.33.129│                 │ 172.31.44.128│
+ │              │                 │              │
+ │ server-a-key │                 │ server-b-key │
+ └───────┬──────┘                 └───────┬──────┘
+         │                                │
+         │          SSH — Port 22         │
+         │                                │
+         ├────────────────────────────────►
+         │                                │
+         │                                │
+         ◄────────────────────────────────┤
+                  SSH — Port 22
+```
+
+## 🔑 Key Relationship
+
+```text
+Server-A
+│
+├── server-a-key
+│      └── Private Key 🔒
+│
+├── server-a-key.pub
+│      └── Public Key 🔓
+│
+└── authorized_keys
+       └── Contains Server-B Public Key
+
+
+Server-B
+│
+├── server-b-key
+│      └── Private Key 🔒
+│
+├── server-b-key.pub
+│      └── Public Key 🔓
+│
+└── authorized_keys
+       └── Contains Server-A Public Key
+```
+
+> **Important:** Private keys stay on their original server. Only public keys are exchanged.
+
 
 ## 🔑 Key Concepts
 
