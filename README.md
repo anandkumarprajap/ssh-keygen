@@ -7,3 +7,9 @@ This project demonstrates secure, passwordless SSH communication between two Ubu
 
 ## Server B
 ![Image server-B.png](server-B.png)
+
+##📋 Complete Command Summary
+
+![Image 1.png](1.png)
+
+![Image 2.png](2.png)
