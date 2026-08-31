@@ -9,8 +9,56 @@ Server-A ───────────────► Server-B
    └─────────────────────────┘
               SSH
 ```
+#🏗️ Architecture
+                         AWS VPC
+                            │
+             ┌──────────────┴──────────────┐
+             │                             │
+             ▼                             ▼
+      ┌──────────────┐              ┌──────────────┐
+      │   Server-A   │              │   Server-B   │
+      │ Ubuntu Linux │              │ Ubuntu Linux │
+      │              │              │              │
+      │ Private IP:  │              │ Private IP:  │
+      │172.31.33.129 │              │172.31.44.128 │
+      │              │              │              │
+      │ server-a-key │              │ server-b-key │
+      └──────┬───────┘              └───────┬──────┘
+             │                              │
+             │          SSH Port 22         │
+             └──────────────────────────────┘
 
 ---
+#🔄 How SSH Authentication Works
+
+**For Server-A → Server-B:**
+
+Server-A
+   │
+   │ Private Key
+   │ server-a-key
+   ▼
+Server-B
+   │
+   │ authorized_keys
+   │
+   │ Server-A public key
+   ▼
+Authentication
+
+**For Server-B → Server-A:**
+Server-B
+   │
+   │ Private Key
+   │ server-b-key
+   ▼
+Server-A
+   │
+   │ authorized_keys
+   │
+   │ Server-B public key
+   ▼
+Authentication
 
 ## 🔑 Key Concepts
 
